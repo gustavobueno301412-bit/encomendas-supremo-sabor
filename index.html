@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎂 Supremo Sabor | Bolos Caseiros & Doces Finos 🎂</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <style>
+        :root {
+            --marrom-escuro: #4a2c11;
+            --bege-fundo: #fdf5e6;
+            --marrom-cacau: #8b5a2b;
+            --verde-whatsapp: #25d366;
+            --rosa-destaque: #ff8b94;
+            --cor-encomenda: #8e44ad;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bege-fundo); margin: 0; padding: 10px; color: #333; }
+        .header { background: var(--marrom-escuro); color: #fff; padding: 10px; text-align: center; border-radius: 10px; }
+        .header h1 { font-size: 1.5em; margin: 5px 0; }
+       
+        .marquee { background: var(--marrom-cacau); color: white; padding: 10px; border-radius: 5px; overflow: hidden; white-space: nowrap; margin: 10px 0; }
+        .marquee span { display: inline-block; padding-left: 100%; animation: marquee 20s linear infinite; }
+        @keyframes marquee { 0% { transform: translate(0, 0); } 100% { transform: translate(-100%, 0); } }
+
+        #banner { width: 100%; height: 250px; background-size: cover; background-position: center; background-repeat: no-repeat; margin: 15px 0; border-radius: 10px; border: 3px solid var(--marrom-cacau); transition: background 1s ease-in-out; }
+       
+        .secao-encomendas { background: #fffaf0; padding: 15px; border-radius: 10px; border: 2px dashed var(--cor-encomenda); text-align: center; margin-top: 20px; }
+       
+        .container-produtos { display: flex; flex-wrap: wrap; justify-content: center; }
+       
+        .card { background: #fff; width: 45%; min-width: 140px; margin: 2%; padding: 10px; border-left: 5px solid var(--marrom-cacau); border-radius: 10px; box-shadow: 2px 2px 8px rgba(0,0,0,0.1); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; }
+       
+        .card img { width: 100%; height: 150px; object-fit: contain; background-color: #f9f9f9; border-radius: 5px; margin-bottom: 10px; }
+       
+        .carrinho { background: #fdf5e6; padding: 20px; border-radius: 10px; border: 1px solid var(--marrom-cacau); margin-top: 20px; }
+        .btn { background: var(--marrom-escuro); color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 5px; font-weight: bold; width: 100%; margin-top: 10px; }
+        .btn-whatsapp { background: var(--verde-whatsapp); color: white; }
+        .btn-encomenda { background: var(--cor-encomenda); color: white; }
+        .lixeira { cursor: pointer; color: red; font-size: 1.2em; margin-left: 10px; }
+       
+        input, select { padding: 10px; margin: 5px 0; width: 100%; box-sizing: border-box; border-radius: 5px; border: 1px solid #ccc; }
+       
+        .controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+       
+        @media (min-width: 768px) { .card { width: 30%; } }
+    </style>
+</head>
+<body>
+
+<div class="header"><h1>🎂 Supremo Sabor 🎂</h1></div>
+
+<div class="marquee"><span>✨ Bolos Caseiros & Doces Finos | Atendemos todos os dias das 09:00 às 22:00 | Aceitamos Encomendas para Festas e Eventos! 🛵 Taxa de entrega R$3,00 ✨</span></div>
+
+<div id="banner"></div>
+
+<input type="text" id="busca" placeholder="🔍 Buscar bolos e doces..." onkeyup="filtrar()">
+<div class="container-produtos" id="lista-produtos"></div>
+
+<div class="carrinho">
+    <h2>🛒 Meu Carrinho</h2>
+    <div id="itens-carrinho"></div>
+    <p>📦 Subtotal: R$ <span id="subtotal-carrinho">0.00</span></p>
+    <p id="taxa-entrega-display" style="display:none;">🛵 Taxa de Entrega: R$ 3.00</p>
+    <h3>🖨️ Total Final: R$ <span id="total-carrinho">0.00</span></h3>
+   
+    <input type="text" id="nomeCliente" placeholder="👤 Seu Nome">
+   
+    <select id="atendenteCarrinho">
+        <option value="5512988559847">👩🏻 Atendente 1 (12 98855-9847)</option>
+        <option value="5512991311646">👦🏻 Atendente 2 (12 99131-1646)</option>
+    </select>
+
+    <select id="tipoEntrega" onchange="atualizarTotal()">
+        <option value="entrega">🛵 Entrega</option>
+        <option value="retirada">🏠 Retirada no Local</option>
+    </select>
+   
+    <input type="text" id="endereco" placeholder="📍 Endereço">
+   
+    <select id="formaPgto" onchange="toggleTroco()">
+        <option value="Pix">🔑 Pix</option>
+        <option value="Cartão">💳 Cartão</option>
+        <option value="Dinheiro">💰 Dinheiro</option>
+    </select>
+    <input type="text" id="troco" placeholder="💵 Troco para quanto?" style="display:none;">
+   
+    <button class="btn btn-whatsapp" onclick="finalizarPedido()">💗 Enviar Pedido no WhatsApp 🚀</button>
+</div>
+
+<div class="secao-encomendas">
+    <h3>🎁 Deseja uma encomenda especial?</h3>
+    <p>Trufas, corações recheados e doces para sua festa!</p>
+   
+    <select id="atendenteEncomenda">
+        <option value="5512988559847">👩🏻 Atendente 1 (12 98855-9847)</option>
+        <option value="5512991311646">👦🏻 Atendente 2 (12 99131-1646)</option>
+    </select>
+
+    <button class="btn btn-encomenda" onclick="encomendaWhatsApp()">💌 Fazer Encomenda via WhatsApp</button>
+</div>
+
+<script>
+    let carrinho = {};
+    let produtos = [];
+    let imagensBanner = [];
+    let indiceBanner = 0;
+
+    function toggleTroco() {
+        document.getElementById('troco').style.display = document.getElementById('formaPgto').value === 'Dinheiro' ? 'block' : 'none';
+    }
+
+    function encomendaWhatsApp() {
+        const tel = document.getElementById('atendenteEncomenda').value;
+        const msg = encodeURIComponent("Olá! Gostaria de fazer uma encomenda para festas/eventos. Poderia me enviar as opções disponíveis?");
+        window.open(`https://wa.me/${tel}?text=${msg}`);
+    }
+
+    Papa.parse("https://docs.google.com/spreadsheets/d/e/2PACX-1vQiIzPDnIRuDXxMHCNoE7PjOsMYOeWXUGkhNI7WdSA6jlG49kO0dvFmy1yTdcBBNO2qIuxi3Rum1-G5/pub?gid=0&single=true&output=csv", {
+        download: true, header: true, complete: (res) => { produtos = res.data; renderizarProdutos(produtos); }
+    });
+
+    Papa.parse("https://docs.google.com/spreadsheets/d/e/2PACX-1vQiIzPDnIRuDXxMHCNoE7PjOsMYOeWXUGkhNI7WdSA6jlG49kO0dvFmy1yTdcBBNO2qIuxi3Rum1-G5/pub?gid=1259284578&single=true&output=csv", {
+        download: true, header: true, complete: (res) => {
+            imagensBanner = res.data.map(i => i['Imagem (URL)']);
+            setInterval(() => {
+                document.getElementById('banner').style.backgroundImage = `url('${imagensBanner[indiceBanner]}')`;
+                indiceBanner = (indiceBanner + 1) % imagensBanner.length;
+            }, 3000);
+        }
+    });
+
+    function renderizarProdutos(lista) {
+        const div = document.getElementById('lista-produtos');
+        div.innerHTML = lista.map(p => `
+            <div class="card">
+                <img src="${p['Imagem (URL)']}" alt="${p['Nome do Produto']}">
+                <h3>${p['Nome do Produto']}</h3>
+                <p>📝 ${p['Descrição']}</p>
+                <p>💰 <b>R$ ${p['Preço']}</b></p>
+                <div class="controls">
+                    <button class="btn" onclick="alterarQtd('${p['Nome do Produto']}', ${p['Preço']}, -1)">➖</button>
+                    <span id="qtd-${p['Nome do Produto']}">0</span>
+                    <button class="btn" onclick="alterarQtd('${p['Nome do Produto']}', ${p['Preço']}, 1)">➕</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function alterarQtd(nome, preco, delta) {
+        if (!carrinho[nome]) carrinho[nome] = { qtd: 0, preco: parseFloat(preco) };
+        carrinho[nome].qtd = Math.max(0, carrinho[nome].qtd + delta);
+        if (document.getElementById(`qtd-${nome}`)) document.getElementById(`qtd-${nome}`).innerText = carrinho[nome].qtd;
+        if (carrinho[nome].qtd === 0) delete carrinho[nome];
+        atualizarTotal();
+    }
+
+    function atualizarTotal() {
+        const div = document.getElementById('itens-carrinho');
+        const tipo = document.getElementById('tipoEntrega').value;
+        document.getElementById('endereco').style.display = (tipo === 'entrega') ? 'block' : 'none';
+        document.getElementById('taxa-entrega-display').style.display = (tipo === 'entrega') ? 'block' : 'none';
+
+        let subtotal = 0;
+        div.innerHTML = Object.keys(carrinho).map(nome => {
+            let item = carrinho[nome];
+            subtotal += item.qtd * item.preco;
+            return `<p>• ${nome} (x${item.qtd}) - R$ ${(item.qtd * item.preco).toFixed(2)}
+                    <span class="lixeira" onclick="removerItem('${nome}')">🗑️</span></p>`;
+        }).join('');
+
+        let total = subtotal;
+        if (tipo === 'entrega') total += 3.00;
+
+        document.getElementById('subtotal-carrinho').innerText = subtotal.toFixed(2);
+        document.getElementById('total-carrinho').innerText = total.toFixed(2);
+    }
+
+    function removerItem(nome) {
+        delete carrinho[nome];
+        if(document.getElementById(`qtd-${nome}`)) document.getElementById(`qtd-${nome}`).innerText = "0";
+        atualizarTotal();
+    }
+
+    function finalizarPedido() {
+        let tel = document.getElementById('atendenteCarrinho').value;
+        let subtotal = document.getElementById('subtotal-carrinho').innerText;
+        let total = document.getElementById('total-carrinho').innerText;
+       
+        let msg = `🧁 *PEDIDO SUPREMO SABOR*\n\n👤 *Cliente:* ${document.getElementById('nomeCliente').value}\n\n`;
+        msg += `🛒 *Itens:*\n` + Object.keys(carrinho).map(n => `• ${n} x${carrinho[n].qtd}`).join('\n');
+        msg += `\n\n📦 *Subtotal:* R$ ${subtotal}`;
+       
+        const tipo = document.getElementById('tipoEntrega').value;
+        if(tipo === 'entrega') {
+            msg += `\n🛵 *Taxa de Entrega:* R$ 3.00`;
+            msg += `\n📍 *Endereço:* ${document.getElementById('endereco').value}`;
+        }
+       
+        msg += `\n\n💵 *TOTAL FINAL: R$ ${total}*`;
+        msg += `\n💳 *Pagamento:* ${document.getElementById('formaPgto').value}`;
+        if(document.getElementById('formaPgto').value === 'Dinheiro') msg += `\n💰 *Troco para:* R$ ${document.getElementById('troco').value}`;
+       
+        window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`);
+    }
+
+    function filtrar() {
+        const busca = document.getElementById('busca').value.toLowerCase();
+        renderizarProdutos(produtos.filter(p => p['Nome do Produto'].toLowerCase().includes(busca)));
+    }
+</script>
+</body>
+</html>
+
+ 
